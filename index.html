@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bus Tracker - Real-time Bus Location</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="screen active">
+        <div class="login-container">
+            <div class="logo">
+                <i class="fas fa-bus"></i>
+                <h1>Bus Tracker</h1>
+            </div>
+            <div class="login-form">
+                <h2>Welcome Back</h2>
+                <p>Enter your credentials to get started</p>
+                <form id="loginForm">
+                    <div class="input-group">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" placeholder="Enter your email address" required>
+                    </div>
+                    <div class="input-group">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Sign In</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bus Search Screen -->
+    <div id="busSearchScreen" class="screen">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-small">
+                    <i class="fas fa-bus"></i>
+                    <span>Bus Tracker</span>
+                </div>
+                <button id="logoutBtn" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <div class="search-section">
+                <div class="search-container">
+                    <h2>Find Your Bus</h2>
+                    <p>Search for buses by number, route, or location</p>
+                    
+                    <div class="search-form">
+                        <div class="search-tabs">
+                            <button class="tab-btn active" data-tab="busNumber">Bus Number</button>
+                            <button class="tab-btn" data-tab="route">Route</button>
+                            <button class="tab-btn" data-tab="location">Location</button>
+                        </div>
+                        
+                        <div class="search-content">
+                            <div id="busNumberTab" class="tab-content active">
+                                <div class="input-group">
+                                    <i class="fas fa-bus"></i>
+                                    <input type="text" id="busNumberInput" placeholder="Enter bus number (e.g., 515, 588)">
+                                </div>
+                            </div>
+                            
+                            <div id="routeTab" class="tab-content">
+                                <div class="input-group">
+                                    <i class="fas fa-route"></i>
+                                    <input type="text" id="routeInput" placeholder="Enter route (e.g., tambaram to mahabalipuram)">
+                                </div>
+                            </div>
+                            
+                            <div id="locationTab" class="tab-content">
+                                <div class="input-group">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    <input type="text" id="locationInput" placeholder="Enter location (e.g., central, marina)">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button id="searchBtn" class="btn-primary">
+                            <i class="fas fa-search"></i> Search Bus
+                        </button>
+                    </div>
+                    
+                    <div class="popular-routes">
+                        <h3>Popular Routes</h3>
+                        <div class="route-grid">
+                            <button class="route-btn" data-route="tambaram to mahabalipuram">Tambaram to Mahabalipuram</button>
+                            <button class="route-btn" data-route="central to marina">Central to Marina</button>
+                            <button class="route-btn" data-route="airport to city center">Airport to City Center</button>
+                            <button class="route-btn" data-route="university to mall">University to Mall</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Main Application Screen -->
+    <div id="mainScreen" class="screen">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo-small">
+                    <i class="fas fa-bus"></i>
+                    <span>Bus Tracker</span>
+                </div>
+                <button id="logoutBtn" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <!-- Search Section -->
+            <div class="search-section">
+                <div class="search-container">
+                    <h2>Find Your Bus</h2>
+                    <div class="search-form">
+                        <div class="search-tabs">
+                            <button class="tab-btn active" data-tab="busNumber">Bus Number</button>
+                            <button class="tab-btn" data-tab="route">Route</button>
+                        </div>
+                        
+                        <div class="search-content">
+                            <div id="busNumberTab" class="tab-content active">
+                                <div class="input-group">
+                                    <i class="fas fa-bus"></i>
+                                    <input type="text" id="busNumberInput" placeholder="Enter bus number (e.g., 123, 456)">
+                                </div>
+                            </div>
+                            
+                            <div id="routeTab" class="tab-content">
+                                <div class="input-group">
+                                    <i class="fas fa-route"></i>
+                                    <input type="text" id="routeInput" placeholder="Enter route (e.g., Downtown to Airport)">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button id="searchBtn" class="btn-primary">
+                            <i class="fas fa-search"></i> Search Bus
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="results-section" style="display: none;">
+                <div class="results-container">
+                    <div class="bus-info">
+                        <div class="bus-header">
+                            <h3 id="busTitle">Bus Information</h3>
+                            <div class="bus-status">
+                                <span id="busStatus" class="status-indicator"></span>
+                                <span id="statusText">Status</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bus-details">
+                            <div class="detail-item">
+                                <i class="fas fa-users"></i>
+                                <span>Available Seats: <strong id="availableSeats">-</strong></span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-clock"></i>
+                                <span>Next Stop: <strong id="nextStop">-</strong></span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>Current Location: <strong id="currentLocation">-</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="map-container">
+                        <div id="map"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="notification">
+        <i class="fas fa-info-circle"></i>
+        <span id="notificationText"></span>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
